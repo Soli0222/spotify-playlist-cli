@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/Soli0222/spotify-playlist-cli/compare/v1.0.0...v1.0.1) (2026-12-10)
+
+
+### バグ修正・依存関係の更新
+
+* **deps:** update go go to v1.27.5 ([#17](https://github.com/Soli0222/spotify-playlist-cli/issues/17)) ([6a6817d](https://github.com/Soli0222/spotify-playlist-cli/commit/6a6817d6e8d0d33a5682a49c83539813f0a51955))
+
 ## 1.0.0 (2026-11-11)
 
 
