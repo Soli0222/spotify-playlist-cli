@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -58,7 +59,7 @@ func writeAPIError(w http.ResponseWriter, status int, msg string) {
 
 func TestRetryOn429ThenSuccess(t *testing.T) {
 	var calls int
-	c, rec := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	c, rec := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		calls++
 		if calls <= 2 {
 			w.Header().Set("Retry-After", "3")
@@ -81,7 +82,7 @@ func TestRetryOn429ThenSuccess(t *testing.T) {
 
 func TestRetryOn429GivesUpAfterMaxRetries(t *testing.T) {
 	var calls int
-	c, _ := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	c, _ := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		calls++
 		w.Header().Set("Retry-After", "1")
 		writeAPIError(w, http.StatusTooManyRequests, "API rate limit exceeded")
@@ -97,7 +98,7 @@ func TestRetryOn429GivesUpAfterMaxRetries(t *testing.T) {
 
 func TestRetryAfterTooLongFailsImmediately(t *testing.T) {
 	var calls int
-	c, rec := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	c, rec := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		calls++
 		w.Header().Set("Retry-After", "3600")
 		writeAPIError(w, http.StatusTooManyRequests, "API rate limit exceeded")
@@ -129,7 +130,7 @@ func TestNoRetryOnOtherErrors(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(fmt.Sprintf("%d %s", tc.status, tc.msg), func(t *testing.T) {
 			var calls int
-			c, _ := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			c, _ := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 				calls++
 				writeAPIError(w, tc.status, tc.msg)
 			}))
@@ -272,8 +273,12 @@ func TestAddItemsChunksBy100AndUsesItemsEndpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(bodies) != 3 || len(bodies[0]) != 100 || len(bodies[1]) != 100 || len(bodies[2]) != 50 {
-		t.Fatalf("chunk sizes wrong: %d", len(bodies))
+	sizes := make([]int, len(bodies))
+	for i, uris := range bodies {
+		sizes[i] = len(uris)
+	}
+	if !slices.Equal(sizes, []int{100, 100, 50}) {
+		t.Fatalf("chunk sizes wrong: %v", sizes)
 	}
 	if bodies[2][49] != uris[249] || bodies[1][0] != uris[100] {
 		t.Fatal("order not preserved")
@@ -285,7 +290,7 @@ func TestAddItemsChunksBy100AndUsesItemsEndpoint(t *testing.T) {
 
 func TestAddItemsPartialFailure(t *testing.T) {
 	var calls int
-	c, _ := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	c, _ := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		calls++
 		if calls == 2 {
 			writeAPIError(w, http.StatusForbidden, "Insufficient client scope")
@@ -336,9 +341,8 @@ func TestOAuthAuthorizeURL(t *testing.T) {
 	}
 }
 
-func TestOAuthExchangeAndRefresh(t *testing.T) {
-	now := time.Date(2026, 11, 11, 0, 0, 0, 0, time.UTC)
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+func testOAuthTokenHandler(t *testing.T) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/api/token" {
 			t.Errorf("path = %s", r.URL.Path)
 		}
@@ -361,7 +365,12 @@ func TestOAuthExchangeAndRefresh(t *testing.T) {
 			}
 			_, _ = io.WriteString(w, `{"access_token":"at2","token_type":"Bearer","scope":"playlist-read-private","expires_in":3600}`)
 		}
-	}))
+	}
+}
+
+func TestOAuthExchangeAndRefresh(t *testing.T) {
+	now := time.Date(2026, 11, 11, 0, 0, 0, 0, time.UTC)
+	srv := httptest.NewServer(testOAuthTokenHandler(t))
 	defer srv.Close()
 	o := &OAuth{ClientID: "cid", ClientSecret: "csecret", AccountsBaseURL: srv.URL, Transport: &Transport{HTTPClient: srv.Client()}, Now: func() time.Time { return now }}
 

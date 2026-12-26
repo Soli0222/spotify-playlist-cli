@@ -7,7 +7,7 @@ func newVersionCmd(app *App) *cobra.Command {
 		Use:   "version",
 		Short: "バージョンを表示",
 		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(_ *cobra.Command, _ []string) error {
 			return writeJSON(app.Stdout, map[string]string{"version": Version})
 		},
 	}

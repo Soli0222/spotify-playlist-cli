@@ -209,11 +209,16 @@ func TestAcceptanceFlowOnTestPlaylist(t *testing.T) {
 		t.Fatalf("items exit %d: %s", code, h.stderr)
 	}
 	out = decode[itemsOutput](t, h.stdout)
+	expectSinglePlaylistTrack(t, out, testTrackID)
+}
+
+func expectSinglePlaylistTrack(t *testing.T, out itemsOutput, id string) {
+	t.Helper()
 	if out.Total != 1 || len(out.Items) != 1 {
 		t.Fatalf("items = %+v", out)
 	}
 	it := out.Items[0]
-	if *it.ID != testTrackID || it.URI != "spotify:track:"+testTrackID || it.Name == "" || len(it.Artists) != 2 || it.Artists[0].Name != "Artist A" {
+	if it.ID == nil || *it.ID != id || it.URI != "spotify:track:"+id || it.Name == "" || len(it.Artists) != 2 || it.Artists[0].Name != "Artist A" {
 		t.Fatalf("item = %+v", it)
 	}
 }

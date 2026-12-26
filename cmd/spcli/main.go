@@ -1,3 +1,4 @@
+// Command spcli provides scriptable access to Spotify playlists.
 package main
 
 import (

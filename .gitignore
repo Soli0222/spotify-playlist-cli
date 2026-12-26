@@ -19,6 +19,7 @@
 coverage.*
 *.coverprofile
 profile.cov
+/coverage/
 
 # Dependency directories (remove the comment below to include it)
 # vendor/
@@ -28,7 +29,9 @@ go.work
 go.work.sum
 
 # env file
-.env
+.env*
+!.env.example
+!.env.*.example
 
 # Editor/IDE
 .idea/
@@ -39,11 +42,12 @@ go.work.sum
 
 # Goreleaser
 /dist
+/build/
+.cache/
 
 # mac
 .DS_Store
 
 # Secrets: Spotify のトークンや Client Secret をコミットしない
 token.json
-.env.*
 *.pem

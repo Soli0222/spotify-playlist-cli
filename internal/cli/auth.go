@@ -51,7 +51,7 @@ func newAuthLoginCmd(app *App) *cobra.Command {
 			"--headless では認可 URL を表示し、ブラウザで許可した後のリダイレクト先 URL（または code）を標準入力に貼り戻す。\n" +
 			"案内は stderr、結果の JSON は stdout に出力する。",
 		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runAuthLogin(cmd.Context(), app, headless)
 		},
 	}
@@ -134,7 +134,7 @@ func newAuthStatusCmd(app *App) *cobra.Command {
 		Long: "認証状態・アカウント・スコープ・有効期限を表示する（トークンの値は表示しない）。\n" +
 			"アクセストークンが期限切れ間近ならリフレッシュしてから確認する。未認証の場合は stderr にエラーを出し、非0で終了する。",
 		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx := cmd.Context()
 			mgr, err := app.tokenManager()
 			if err != nil {
