@@ -9,6 +9,7 @@ import (
 // Kind は呼び出し側が機械的に判別するためのエラー種別。
 type Kind string
 
+// エラーの kind は CLI の JSON 出力に含まれる公開契約。
 const (
 	KindUsage                    Kind = "usage"
 	KindInvalidArgument          Kind = "invalid_argument"

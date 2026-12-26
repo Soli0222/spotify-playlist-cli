@@ -1,7 +1,7 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    'config:recommended',
+    'github>Soli0222/repo-baseline',
   ],
   timezone: 'Asia/Tokyo',
   assignees: [

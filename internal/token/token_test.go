@@ -92,7 +92,7 @@ type fakeRefresher struct {
 	err   error
 }
 
-func (f *fakeRefresher) Refresh(_ context.Context, rt string) (*spotify.TokenResponse, error) {
+func (f *fakeRefresher) Refresh(context.Context, string) (*spotify.TokenResponse, error) {
 	f.calls++
 	return f.resp, f.err
 }

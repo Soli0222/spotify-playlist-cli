@@ -102,14 +102,7 @@ func (t *Transport) do(ctx context.Context, newReq func(ctx context.Context) (*h
 		}
 
 		if resp.StatusCode == http.StatusTooManyRequests {
-			wait, ok := retryAfter(resp.Header)
-			if !ok {
-				wait = defaultRetryWait
-			}
-			maxWait := t.MaxRetryWait
-			if maxWait <= 0 {
-				maxWait = DefaultMaxRetryWait
-			}
+			wait, maxWait, ok := t.rateLimitWait(resp.Header)
 			if attempt < t.MaxRetries && wait <= maxWait {
 				if err := sleep(ctx, wait); err != nil {
 					return nil, apperr.Wrap(apperr.KindNetworkError, err, "interrupted while waiting for rate limit")
@@ -132,6 +125,18 @@ func (t *Transport) do(ctx context.Context, newReq func(ctx context.Context) (*h
 
 		return nil, classify(resp.StatusCode, resp.Header, body)
 	}
+}
+
+func (t *Transport) rateLimitWait(header http.Header) (wait, maxWait time.Duration, hasRetryAfter bool) {
+	wait, hasRetryAfter = retryAfter(header)
+	if !hasRetryAfter {
+		wait = defaultRetryWait
+	}
+	maxWait = t.MaxRetryWait
+	if maxWait <= 0 {
+		maxWait = DefaultMaxRetryWait
+	}
+	return wait, maxWait, hasRetryAfter
 }
 
 // retryAfter は Retry-After ヘッダ（秒数または HTTP-date）を解釈する。

@@ -11,6 +11,7 @@ import (
 // Type は Spotify のリソース種別。
 type Type string
 
+// URI の種別と URL のパス判定で共通して使う名前。
 const (
 	TypeTrack    Type = "track"
 	TypePlaylist Type = "playlist"
