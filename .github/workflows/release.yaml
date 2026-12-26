@@ -16,5 +16,6 @@ permissions:
 
 jobs:
   goreleaser:
-    uses: Soli0222/shared-workflows/.github/workflows/goreleaser.yaml@v1.4.0
-    secrets: inherit
+    uses: Soli0222/shared-workflows/.github/workflows/goreleaser.yaml@v2.0.0
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
