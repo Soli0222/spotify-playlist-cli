@@ -3,23 +3,15 @@
   extends: [
     'github>Soli0222/repo-baseline',
   ],
-  timezone: 'Asia/Tokyo',
-  assignees: [
-    'Soli0222',
-  ],
   prConcurrentLimit: 10,
   prHourlyLimit: 20,
   rangeStrategy: 'bump',
-  automerge: true,
-  automergeType: 'pr',
-  platformAutomerge: true,
   packageRules: [
     {
       groupName: 'CLI framework (cobra)',
       matchPackageNames: [
         '/^github\\.com/spf13//',
       ],
-      automerge: true,
     },
     {
       groupName: 'Go toolchain',
@@ -29,7 +21,6 @@
       matchDepTypes: [
         'golang',
       ],
-      automerge: true,
       semanticCommitType: 'fix',
     },
     {
@@ -38,14 +29,12 @@
       ],
       commitMessageTopic: 'Go {{depName}}',
       semanticCommitType: 'fix',
-      automerge: true,
     },
     {
       groupName: 'GitHub Actions',
       matchManagers: [
         'github-actions',
       ],
-      automerge: true,
     },
   ],
 }
