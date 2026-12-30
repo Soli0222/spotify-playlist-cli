@@ -16,6 +16,6 @@ permissions:
 
 jobs:
   goreleaser:
-    uses: Soli0222/shared-workflows/.github/workflows/goreleaser.yaml@v2.1.0
+    uses: Soli0222/shared-workflows/.github/workflows/goreleaser.yaml@v2.2.1
     with:
       tag: ${{ inputs.tag || github.ref_name }}
