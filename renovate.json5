@@ -3,9 +3,6 @@
   extends: [
     'github>Soli0222/repo-baseline',
   ],
-  prConcurrentLimit: 10,
-  prHourlyLimit: 20,
-  rangeStrategy: 'bump',
   packageRules: [
     {
       groupName: 'CLI framework (cobra)',
@@ -21,13 +18,6 @@
       matchDepTypes: [
         'golang',
       ],
-      semanticCommitType: 'fix',
-    },
-    {
-      matchManagers: [
-        'gomod',
-      ],
-      commitMessageTopic: 'Go {{depName}}',
       semanticCommitType: 'fix',
     },
     {
